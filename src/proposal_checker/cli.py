@@ -27,7 +27,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--min", type=int, default=0, help="exit 1 if the score is below this (for scripts)")
     args = ap.parse_args(argv)
 
-    report = check_proposal(_read(args.proposal), _read(args.job) if args.job else "")
+    try:
+        proposal, job = _read(args.proposal), _read(args.job) if args.job else ""
+    except OSError as e:
+        ap.error(f"can't read {e.filename}: {e.strerror}")
+    except UnicodeDecodeError:
+        ap.error("the file is not plain text; save it as .txt (UTF-8) first")
+    if not proposal.strip():
+        ap.error("the proposal is empty")
+    report = check_proposal(proposal, job)
 
     if args.json:
         print(json.dumps(report.as_dict(), indent=2))

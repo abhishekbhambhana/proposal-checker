@@ -75,6 +75,19 @@ class CheckerTests(unittest.TestCase):
         out = subprocess.run(cmd + ["--json"], capture_output=True, text=True, env=env, check=True)
         self.assertIn("total", json.loads(out.stdout))
 
+    def run_cli(self, *args, stdin=""):
+        return subprocess.run(
+            [sys.executable, "-m", "proposal_checker.cli", *args], input=stdin,
+            capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        )
+
+    def test_cli_explains_bad_input(self):
+        for args, message in ((["nope.txt"], "can't read nope.txt"), (["-"], "the proposal is empty")):
+            out = self.run_cli(*args)
+            self.assertEqual(out.returncode, 2)
+            self.assertIn(message, out.stderr)
+            self.assertNotIn("Traceback", out.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
