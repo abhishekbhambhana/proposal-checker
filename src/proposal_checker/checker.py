@@ -74,6 +74,9 @@ class Report:
         }
 
 
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u00a0": " "})
+
+
 def _words(text: str) -> list[str]:
     return [w.strip(".,'-").lower() for w in WORD.findall(text)]
 
@@ -190,6 +193,8 @@ def grade_for(total: int) -> str:
 
 
 def check_proposal(proposal: str, job: str = "") -> Report:
+    # Text pasted from Word, Docs or a phone has curly quotes; compare plain ones.
+    proposal, job = proposal.translate(QUOTES), job.translate(QUOTES)
     words = len(_words(proposal))
     checks = [
         check_hook(proposal, job),
