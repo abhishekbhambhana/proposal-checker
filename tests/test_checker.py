@@ -81,6 +81,15 @@ class CheckerTests(unittest.TestCase):
             capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
         )
 
+    def test_cli_ranks_several_drafts(self):
+        files = [str(EX / "bad.txt"), str(EX / "good.txt")]
+        out = self.run_cli(*files, "--job", str(EX / "job.txt"), "--min", "70", "--json")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        data = json.loads(out.stdout)
+        self.assertEqual([Path(d["file"]).name for d in data], ["good.txt", "bad.txt"])
+        text = self.run_cli(*files, "--job", str(EX / "job.txt")).stdout
+        self.assertIn("Best first:", text)
+
     def test_cli_explains_bad_input(self):
         for args, message in ((["nope.txt"], "can't read nope.txt"), (["-"], "the proposal is empty")):
             out = self.run_cli(*args)
