@@ -49,6 +49,12 @@ class CheckerTests(unittest.TestCase):
         r = check_proposal(GOOD)
         self.assertEqual(part(r, "relevance").points, 10)
 
+    def test_curly_quotes_score_like_plain_ones(self):
+        plain = "I'm an expert in Shopify. I'm ready to start."
+        curly = plain.replace("'", "\u2019")
+        self.assertEqual(check_proposal(curly, JOB).as_dict(), check_proposal(plain, JOB).as_dict())
+        self.assertIn("i'm an expert", part(check_proposal(curly, JOB), "clean").notes[0])
+
     def test_points_within_bounds(self):
         for text in (GOOD, BAD, "", "?"):
             for c in check_proposal(text, JOB).checks:
