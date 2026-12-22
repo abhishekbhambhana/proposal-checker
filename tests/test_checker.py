@@ -55,6 +55,13 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(check_proposal(curly, JOB).as_dict(), check_proposal(plain, JOB).as_dict())
         self.assertIn("i'm an expert", part(check_proposal(curly, JOB), "clean").notes[0])
 
+    def test_symbol_and_short_skills_count(self):
+        job = "C++ and C# developer for an AI camera"
+        r = check_proposal("Your C++ and C# code for the AI camera can share one build.", job)
+        names = part(r, "hook").notes[0]
+        for skill in ("c++", "c#", "ai"):
+            self.assertIn(skill, names)
+
     def test_points_within_bounds(self):
         for text in (GOOD, BAD, "", "?"):
             for c in check_proposal(text, JOB).checks:

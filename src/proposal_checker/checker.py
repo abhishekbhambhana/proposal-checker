@@ -23,6 +23,7 @@ STOP = set(
     who can could would should need needs looking want wants also just very more some any
     all into about than then so if do does not no""".split()
 )
+SHORT_SKILLS = {"c#", "f#", "ai", "ml", "ui", "ux", "qa", "js"}
 WEAK_OPENERS = [
     r"^\s*(dear|hello|hi|hey|greetings)\b[^\n]{0,40}(sir|madam|hiring manager|there|client)",
     r"^\s*(i am|i'm|my name is)\b",
@@ -84,7 +85,7 @@ def _words(text: str) -> list[str]:
 def _keywords(text: str, limit: int = 25) -> list[str]:
     counts: dict[str, int] = {}
     for w in _words(text):
-        if len(w) > 2 and w not in STOP and not w.isdigit():
+        if (len(w) > 2 or w in SHORT_SKILLS) and w not in STOP and not w.isdigit():
             counts[w] = counts.get(w, 0) + 1
     return [w for w, _ in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
 
@@ -105,7 +106,7 @@ def check_hook(proposal: str, job: str) -> Check:
             break
     if job:
         kws = _keywords(job, 15)
-        hits = [k for k in kws if re.search(rf"\b{re.escape(k)}\b", low)]
+        hits = [k for k in kws if re.search(rf"(?<![a-z0-9]){re.escape(k)}(?![a-z0-9+#])", low)]
         if not hits:
             pts -= 12
             notes.append("first two lines never mention the job")
