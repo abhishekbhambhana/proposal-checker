@@ -51,6 +51,7 @@ Python 3.10+, no dependencies.
 proposal-checker my-proposal.txt --job job-post.txt
 proposal-checker my-proposal.txt --job job-post.txt --json
 proposal-checker my-proposal.txt --min 70   # exit code 1 below 70, for scripts and pipelines
+proposal-checker draft-a.txt draft-b.txt --job job-post.txt   # compare drafts, best first
 ```
 
 ## Python
